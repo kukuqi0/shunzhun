@@ -1,0 +1,911 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color"  content="#0a0e18">
+<title>瞬准 · 游戏反应与瞄准测试</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Ccircle cx='18' cy='18' r='15' fill='%235873ff'/%3E%3Cpath d='M21 3L8 20h9l-2 13 13-18h-9Z' fill='white'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:dark;--bg:#090d16;--panel:#121927;--line:#263046;--muted:#a8b4ca;--txt:#f4f7ff;--blue:#829fff;--mint:#4fe0b7;--gold:#ffc36e;--rose:#ff8d92;--w:1190px}
+*{box-sizing:border-box}
+html{min-height:100%;background:var(--bg);scrollbar-gutter:stable}
+body{margin:0;color:var(--txt);font:16px/1.6 "Segoe UI","Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+button,a{color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button{background:none;border:0;padding:0;white-space:nowrap}
+a{text-decoration:none}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid #9ccaff;outline-offset:4px}
+button:disabled{opacity:.45;pointer-events:none}
+button,button svg,.btn{transition:background-color .16s,color .16s,border-color .16s,transform .16s,box-shadow .16s}
+button:active,.btn:active{transform:scale(.987)}
+h1,h2,h3,p{margin:0}
+h1,h2,h3,strong{font-weight:650}
+svg{vertical-align:middle;flex-shrink:0}
+.ic{display:inline-flex;align-items:center;gap:8px;justify-content:center}
+.wrap{width:min(var(--w),91%);margin:auto}
+header{border-bottom:1px solid #20293a;background:#0c101c}
+header .wrap,nav,.row,.tools,.switch,.tabs,.buttons,.brand,.group,.tagline,footer{display:flex;align-items:center}
+header .wrap{height:74px;gap:60px}
+.brand{font-weight:800;font-size:24px;gap:9px;letter-spacing:.04em}
+nav{height:100%;gap:32px}
+nav button{height:100%;font-size:16px;color:var(--muted);position:relative;font-weight:550}
+nav .on{color:#8ba6ff}
+nav .on::after{position:absolute;content:"";bottom:-1px;left:7%;right:7%;height:3px;border-radius:3px 3px 0 0;background:#7092ff;box-shadow:0 -3px 14px #547aff6e}
+.tools{margin-left:auto;gap:22px;color:#b9c3d6;font-size:14px}
+.tools button{height:40px}
+.tools button:hover,nav button:hover,.link:hover{color:#fff}
+.sep{height:20px;width:1px;background:#2d374c}
+main.wrap{padding:30px 0 22px}
+.hero{background:linear-gradient(106deg,#142248 0%,#152957 41%,#162d68 74%,#12214e 100%);isolation:isolate;border-radius:22px;border:1px solid #2a4787;position:relative;overflow:hidden;display:flex;align-items:center;padding:38px 4%;min-height:254px}
+.heroArt{position:absolute;width:65%;height:100%;right:0;top:0;z-index:-1;pointer-events:none;mask-image:linear-gradient(90deg,transparent,#000 25%)}
+.heroArt svg{width:100%;height:100%}
+.hero h1{font-size:clamp(32px,3.1vw,44px);letter-spacing:.01em;line-height:1.3;font-weight:750}
+.tagline{margin:16px 0 28px;gap:19px;flex-wrap:wrap;color:#cbd9f6;font-size:15px}
+.tagline .sep{height:14px;background:#4d6392}
+.buttons{flex-wrap:wrap;gap:14px}
+.btn{display:inline-flex;gap:9px;align-items:center;justify-content:center;min-height:46px;border-radius:10px;background:#1a2438;color:#eaf1ff;border:1px solid #354560;padding:10px 21px;font-size:16px;line-height:1.4;font-weight:560}
+.btn:hover{background:#283953;border-color:#506587}
+.btn.primary{color:#fff;background:#5274f5;border-color:#698bff;box-shadow:0 5px 20px #193bb439,inset 0 1px #ffffff24}
+.btn.primary:hover{background:#6286ff;box-shadow:0 5px 25px #426ff84d}
+.hero .btn{height:48px;padding-inline:23px}
+.hero .alt{background:#182e5bb8;border-color:#49629b}
+.hero .alt:hover{background:#2a457b;border-color:#7594cf}
+small{font-size:13px;font-weight:450;color:var(--muted)}
+.hero .btn small{color:#bdcfee;padding-left:1px}
+.row{justify-content:space-between;gap:16px;flex-wrap:wrap}
+.sectionrow{margin:30px 0 18px}
+h2{font-size:23px;letter-spacing:.02em}
+.tabs{gap:8px;flex-wrap:wrap}
+.tabs button{font-size:14px;color:var(--muted);padding:6px 15px;border-radius:8px}
+.tabs button.on{background:#1d2e55;color:#9db7ff}
+.tabs button:hover{background:#1a2336;color:white}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:17px}
+.card{position:relative;white-space:normal;text-align:left;overflow:hidden;border:1px solid #253047;border-radius:16px;background:radial-gradient(ellipse at 50% 27%,color-mix(in srgb,var(--c) 8%,transparent),transparent 65%),linear-gradient(#121927,#111825);display:flex;flex-direction:column;padding:0 21px 19px;min-width:0}
+.card:hover{border-color:color-mix(in srgb,var(--c) 56%,#233043);box-shadow:0 10px 32px #0003;transform:translateY(-3px)}
+.card:active{transform:scale(.99)}
+.card .art{display:block;position:relative;margin:0 -21px;width:calc(100% + 42px);height:119px;overflow:hidden}
+.art svg{width:100%;height:100%}
+.card:hover .art svg{transform:scale(1.07)}
+.card .title{font-size:19px;font-weight:650;letter-spacing:.02em;line-height:1.5}
+.card .desc{color:var(--muted);font-size:14px;margin-top:5px;line-height:1.6}
+.card .time{position:absolute;right:15px;top:12px;color:#a1afc6;font-size:12px;gap:4px}
+.card .keyIcon{position:absolute;top:13px;left:16px;color:#94a5c1;line-height:1}
+footer{justify-content:space-between;color:#8494b0;font-size:13px;gap:12px;padding:23px 0 10px;flex-wrap:wrap}
+footer .link{color:#a8b9d8}
+.panel,dialog{border:1px solid var(--line);border-radius:18px;background:var(--panel)}
+.panel{padding:26px 30px;margin:18px 0}
+dialog{max-width:min(92%,610px);width:100%;padding:28px 30px;color:var(--txt);max-height:87dvh;box-shadow:0 25px 150px #0009}
+dialog::backdrop{background:#050913ca;backdrop-filter:blur(5px)}
+dialog p,dialog ol,.muted{color:var(--muted)}
+dialog p,dialog ol{margin:10px 0 18px}
+dialog ol{padding-left:23px}
+dialog li{padding-left:4px;margin:6px 0}
+dialog h3{font-size:17px;margin-top:20px}
+.close{width:36px;height:36px;display:grid;place-items:center;background:#253044;border-radius:50%}
+.close:hover{background:#394766}
+.link{color:#99b6ff;font-size:14px}
+.bad{color:var(--rose)}
+.good{color:var(--mint)}
+.warning{color:var(--gold)}
+#revealText{width:100%;min-height:180px;padding:12px;background:var(--bg);color:white;border:1px solid var(--line);font:inherit}
+.heading{font-size:30px;line-height:1.45}
+.page-title{margin:4px 0 22px}
+.page-title p{margin-top:6px}
+.list{margin-top:20px}
+.list .entry{display:flex;width:100%;flex-wrap:wrap;white-space:normal;gap:14px;align-items:center;text-align:left;margin:10px 0;border-radius:14px;padding:18px 22px;background:var(--panel);border:1px solid var(--line)}
+.list .entry:hover{border-color:#4e6599;background:#182239}
+.entry .grow{flex:1;min-width:160px}
+.entry b{font-size:17px;font-weight:600;display:block}
+.entry .metric{text-align:right;font-weight:600;font-size:17px}
+.entry .metric small{display:block}
+.empty{padding:66px 18px;text-align:center}
+.empty p{margin:12px 0 24px}
+.empty svg{margin:0 auto 16px;color:var(--blue)}
+.center{text-align:center}
+.lab{max-width:1100px;margin:0 auto}
+.prep{max-width:740px;margin:4vh auto;text-align:center;padding:28px 42px 32px}
+.prep .art{margin:0 auto;width:270px;height:124px}
+.prep h1{font-size:30px}
+.prep .instruction{font-size:19px;color:#e8efff;line-height:1.9;max-width:560px;margin:18px auto 12px}
+.prep .muted{font-size:15px;line-height:1.8}
+.prep .buttons,.center .buttons{justify-content:center;margin-top:26px}
+.prep .strip{justify-content:center;background:#0c1322;border-radius:10px;padding:13px 18px;margin-top:24px;color:#b8c7df;font-size:14px;display:flex;gap:18px;flex-wrap:wrap}
+kbd{font:600 .88em inherit;font-family:inherit;font-weight:600;background:#273652;border-radius:7px;box-shadow:0 2px #394a66;color:#fff;border:1px solid #465877;padding:2px 10px;white-space:nowrap;display:inline-block;line-height:1.5;margin:0 3px}
+.strip .ic{gap:6px}
+.playing{overscroll-behavior:none;user-select:none;touch-action:none}
+.playing header{display:none}
+.playing main.wrap{padding:0;width:min(95%,1240px)}
+.testing{height:100dvh;display:flex;flex-direction:column;padding:17px 0 15px;gap:12px;max-width:1240px;margin:auto}
+.testing .row{flex-wrap:nowrap}
+.testing h2{font-size:20px}
+.group{gap:14px}
+.triallabel{font-weight:550;font-size:15px;color:#c7d5ee}
+.bar{height:4px;border-radius:4px;background:#23304a;overflow:hidden}
+.bar i{height:100%;display:block;background:var(--blue)}
+.arena{position:relative;flex:1;min-height:0;background:radial-gradient(ellipse at center,#131e34 0%,#0d1423 75%);border-radius:16px;border:1px solid #25344d;overflow:hidden;touch-action:none}
+#surface{width:100%;height:100%;display:block;position:absolute;inset:0;outline:none}
+.tips{text-align:center;color:#bac9e4;font-size:15px}
+.stageHint{font-size:16px;text-align:center;position:absolute;top:5%;left:3%;right:3%;color:#aabdde;pointer-events:none}
+.stageHint.bottom{top:auto;bottom:6%}
+.stageHint:empty{display:none}
+.toaster{position:fixed;bottom:32px;left:50%;transform:translateX(-50%);padding:12px 22px;border-radius:10px;background:#eaf1ff;color:#0d1422;font-weight:600;box-shadow:0 10px 35px #0004;z-index:20;max-width:90%}
+#toast:empty{display:none}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:12px;margin:18px 0}
+.stat{background:#0c1322;border:1px solid #212f47;border-radius:11px;padding:14px 17px}
+.stat b{display:block;font-size:25px;white-space:nowrap;line-height:1.45}
+.stat:first-child b{color:var(--accent,var(--blue))}
+.stat span{font-size:14px;color:#a9bbd7}
+.report .note{font-size:15px;color:#bac7df;line-height:1.85;margin:12px 0}
+.report .hint{padding:12px 16px;background:#192642;border-radius:11px;color:#d3e1ff;font-size:15px}
+.report .compare{color:#b6c9e7;font-size:14px;margin:12px 0}
+.report h3{font-size:19px}
+.report .row h3{display:flex;align-items:center;gap:13px}
+.report .row h3:before{content:'';width:4px;height:21px;border-radius:3px;background:var(--accent)}
+details{border-top:1px solid var(--line);padding-top:14px;margin-top:18px}
+summary{cursor:pointer;color:#a6bdf7;font-size:14px}
+.table{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+td,th{text-align:left;border-bottom:1px solid var(--line);padding:8px 12px;white-space:nowrap}
+th{font-weight:500;color:var(--muted)}
+.mobile{display:none}
+@media(max-width:1030px){.wrap{width:93%}.card{padding:0 15px 15px}.card .art{margin:0 -15px;width:calc(100% + 30px);height:108px}.cards{gap:13px}.hero{min-height:222px;padding:28px 3.5%}.hero .btn{padding-inline:18px}.heroArt{right:-5%}.card .desc{font-size:13px}header .wrap{gap:38px}.card .title{font-size:18px}}
+@media(max-width:850px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.heroArt{right:-10%;opacity:.8}.tagline{font-size:14px;gap:11px}.tabs{gap:2px}.tabs button{padding:6px 10px}header .wrap{height:66px;gap:28px}nav{gap:22px}.tools{gap:14px}.hero h1{font-size:30px}.btn,.hero .btn{padding:9px 14px;font-size:15px}.card .desc{font-size:14px}}
+@media(max-width:620px){.wrap{width:92%}.brand{font-size:19px;gap:4px}.brand svg{width:29px}header .wrap{gap:20px;height:60px}nav{gap:15px}nav button{font-size:14px}.tools span,.tools .sep,.tools .full{display:none}.tools button{width:28px}.hero{border-radius:16px;padding:23px 18px;min-height:auto;display:block}.heroArt{height:170px;width:76%;right:-26%;top:-14px;opacity:.65}.hero h1{font-size:clamp(21px,5.7vw,29px);letter-spacing:0}.hero .buttons{gap:8px}.hero .btn{height:42px;min-height:42px;font-size:14px;padding:7px 12px;gap:6px}.hero .btn small{display:none}.tagline{font-size:12px;gap:10px;margin:13px 0 20px}.tagline .ic{gap:4px}.tagline svg{width:15px}.tagline .sep{display:none}.sectionrow{margin:20px 0 14px;gap:10px}.sectionrow h2{font-size:20px}.tabs{justify-content:space-between;width:100%}.tabs button{font-size:13px;padding:5px 9px}.card{padding:0 13px 14px;border-radius:13px}.card .art{margin:8px -13px 0;width:calc(100% + 26px);height:93px}.card .keyIcon{left:11px;top:10px}.card .time{top:9px;right:11px;font-size:11px}.card .title{font-size:16px}.card .desc{font-size:13px;margin-top:4px}.cards{gap:11px}main.wrap{padding-top:18px}.panel,dialog{padding:19px}.heading{font-size:24px}.prep{margin:16px auto}.prep .instruction{font-size:17px}.prep .art{width:min(100%,240px);height:104px}.prep h1{font-size:25px}.prep .strip{gap:10px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stat{padding:11px 12px}.stat b{font-size:21px}.report .note{font-size:14px}.stat span{font-size:13px}.mobile{display:block;color:#bcd1ff;font-size:13px;margin-top:12px}.testing .group{gap:8px}.testing h2{font-size:16px}.triallabel,.tips,.stageHint{font-size:13px}.entry .metric{font-size:15px}.list .entry{padding:13px}.report h3{font-size:17px}.buttons{gap:9px}.sep{display:none}}
+@media(max-height:550px){.testing{padding:4px 0;gap:6px}.stageHint{top:3%}.stageHint.bottom{bottom:3%}.tips{font-size:13px}.testing h2{font-size:17px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.timingPlot{margin:16px 0 6px;padding:16px 18px;border:1px solid #273651;background:#0d1423;border-radius:12px}
+.timingPlot b{font-size:15px;font-weight:550}
+.timingPlot .row{gap:4px}
+.plot{margin:18px 0 31px;display:flex;position:relative;height:126px;padding-left:66px}
+.plot:before{content:'';position:absolute;inset:0 0 0 66px;background:linear-gradient(transparent calc(50% - .6px),#4b607e calc(50% - .6px),#4b607e calc(50% + .6px),transparent calc(50% + .6px));border-block:1px dashed #293650}
+.scale{position:absolute;left:0;top:-8px;bottom:-8px;display:flex;flex-direction:column;justify-content:space-between;font-size:12px;color:#c6d2e7;min-width:59px;text-align:right}
+.plotCol{position:relative;flex:1;display:flex;justify-content:center}
+.plotCol i{position:absolute;width:min(32px,56%);border-radius:3px}
+.plotCol small{position:absolute;top:103%;font-size:12px}
+.plotCol .absent{position:absolute;top:50%;transform:translateY(-50%);color:#ff8d92;font-size:21px}
+.plotCol .exact{top:calc(50% - 3px);background:var(--mint);height:6px;width:6px;border-radius:100%}
+@media(max-width:600px){.timingPlot{padding:12px}.timingPlot small{font-size:12px}.plotCol small{font-size:10px}}
+</style>
+</head>
+<body>
+<header id="header"></header><main id="main" class="wrap"></main>
+<dialog id="dialog"></dialog><div class="toaster" id="toast" role="status"></div>
+<noscript>请在电脑浏览器中启用 JavaScript 后使用本工具。</noscript>
+<script>
+
+'use strict';
+const $=id=>document.getElementById(id), times=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+const ico={
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ key:'<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 9h.2m3.8 0h.2m3.8 0h.2m3.8 0h.2M6 12h.2m3.8 0h.2m3.8 0h.2m3.8 0h.2M8 15h8"/>',
+ mouse:'<rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/>',
+ play:'<path d="M6 4Q6 2 8 3L21 11Q22 12 21 13L8 21Q6 22 6 20Z" fill="currentColor" stroke="none"/>',
+ help:'<circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 0 1 6 0c0 2-3 2-3 4.5M12 17h.01"/>',
+ full:'<path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5"/>',
+ exit:'<path d="M3 8h5V3m8 0v5h5M3 16h5v5m8 0v-5h5"/>',
+ grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+ bolt:'<path d="M14 2 4 14h7l-1 8 10-12h-7Z"/>',
+ ring:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M2 12h4m12 0h4M12 2v4m0 12v4"/>',
+ close:'<path d="M5 5l14 14M5 19 19 5"/>',
+ data:'<path d="M4 20h16M6 16v-5m6 5V4m6 12V8"/>',
+ history:'<path d="M3 5v5h5M3 10a9 9 0 1 1 1 7M12 7v5l4 2"/>',
+ save:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>',
+ copy:'<rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 5V3H4v12h1"/>',
+ lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/>',
+ pause:'<path d="M8 5v14M16 5v14" stroke-width="3"/>',
+ undo:'<path d="M3 5v6h6M3 11A9 9 0 1 1 5 18"/>',
+ check:'<path d="M4 12l5 5L20 6"/>'
+};
+function icon(k,s=18){return `<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ico[k]}</svg>`}
+const logo=`<svg width="38" height="38" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path stroke="#7296ff" stroke-width="4.5" d="M20 4A16 16 0 0 0 8 31M20 36A16 16 0 0 0 32 9"/><path d="M29 0 8 23h10l-7 17 21-24H22Z" fill="#91adff"/><path d="M29 0 8 23l14-7Z" fill="white"/></svg>`;
+function ticks(n,r,wide,slim,color,op){return `<g stroke="${color}" opacity="${op}">${times(n,i=>`<path d="M0 ${-r}v${i%5?slim:wide}" stroke-width="${i%5?1:2}" transform="rotate(${i*360/n})"/>`)}</g>`}
+function heroArt(){
+return `<svg viewBox="0 0 740 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs>
+ <radialGradient id="space"><stop stop-color="#325fed"/><stop offset=".46" stop-color="#244dc2" stop-opacity=".68"/><stop offset="1" stop-color="#0b1b59" stop-opacity="0"/></radialGradient>
+ <radialGradient id="globe" cx=".35" cy=".25" r=".75"><stop stop-color="#fff"/><stop offset=".34" stop-color="#d1edff"/><stop offset=".76" stop-color="#7cc4ff"/><stop offset="1" stop-color="#5688ff"/></radialGradient>
+ <linearGradient id="circle" x1=".13" x2=".9" y1=".95" y2=".1"><stop stop-color="#3153ee"/><stop offset=".36" stop-color="#81f6ff"/><stop offset=".67" stop-color="#fff"/><stop offset=".91" stop-color="#86afff"/><stop offset="1" stop-color="#3773ff"/></linearGradient>
+ <linearGradient id="beam"><stop stop-color="#1f39fe" stop-opacity="0"/><stop offset=".32" stop-color="#4868ff"/><stop offset=".69" stop-color="#66e2ff"/><stop offset=".91" stop-color="#fff"/><stop offset="1" stop-color="#75eaff"/></linearGradient>
+ <linearGradient id="trail"><stop stop-color="#345fff" stop-opacity="0"/><stop offset=".62" stop-color="#529eff"/><stop offset="1" stop-color="#88e7ff"/></linearGradient>
+ <pattern id="grid" width="37" height="37" patternUnits="userSpaceOnUse" x="18" y="18"><path d="M0 37V0H37" fill="none" stroke="#7ca7ff" opacity=".17"/></pattern>
+ <filter id="fog" x="-90%" y="-90%" width="280%" height="280%"><feGaussianBlur stdDeviation="10"/></filter><filter id="shine" x="-90%" y="-90%" width="280%" height="280%"><feGaussianBlur stdDeviation="3"/></filter>
+</defs>
+<ellipse cx="455" cy="130" rx="333" ry="280" fill="url(#space)"/>
+<path d="M0 0h740v260H0z" fill="url(#grid)"/>
+${times(53,i=>`<circle cx="${(i*137.6)%728}" cy="${(i**2*5+17*i+3)%260}" r="${i%6?.85:1.8}" fill="#cdeaff" opacity="${i%4?.5:.85}"/>`)}
+<g transform="translate(462 129)" fill="none" stroke="#629aff">
+<circle r="216" opacity=".15"/><circle r="174" opacity=".24"/><circle r="148" opacity=".45" stroke-dasharray="1 6"/><circle r="123" opacity=".64"/><circle r="106" opacity=".32"/>
+${ticks(120,119,12,4,'#a4d6ff',.64)}
+<g opacity=".84" stroke-width="3" transform="rotate(-34)"><circle r="124" stroke="#689fff" stroke-dasharray="88 66 40 353 138 145"/><circle r="140" stroke="#4f7dff" stroke-width="6" stroke-dasharray="29 420 160 320"/></g>
+<circle r="91" stroke-width="11" stroke="#547ffc" stroke-dasharray="137 14 135 19 126 14 113 21" transform="rotate(8)" opacity=".32"/>
+<circle r="85" stroke="#6ee6ff" stroke-width="6" filter="url(#fog)"/><circle r="85" stroke="url(#circle)" stroke-width="2.8"/>
+<circle r="65" stroke-width="1.5" stroke-dasharray="2 5" opacity=".83"/><circle r="52" stroke-width="1" opacity=".7"/>
+<circle r="38" stroke-width="5" stroke="#84f9ff" filter="url(#shine)"/><circle r="38" stroke-width="2" stroke="#c2f1ff"/>
+${times(4,i=>`<g transform="rotate(${90*i})"><path d="M0 24V164" stroke="#64bbff" opacity=".48"/><path d="M0 28V62m0 14v19m0 17v22" stroke="#c6f1ff" stroke-width="2"/><path d="M-4 99h8l-4-7Z" stroke="none" fill="#bdffff"/></g>`)}
+<g transform="rotate(-20)"><ellipse rx="282" ry="73" opacity=".65"/><ellipse rx="285" ry="75" stroke="#709fff" opacity=".44"/><ellipse rx="303" ry="91" stroke="#5c78ff" opacity=".34"/>
+<path d="M-282 0A282 73 0 0 0 282 0" stroke="url(#circle)" stroke-width="1.8" opacity=".84"/>
+<circle cx="192" cy="53.5" r="13" fill="#98dfff" stroke="none" filter="url(#fog)"/><circle cx="192" cy="53.5" r="5" fill="#e7ffff"/>
+</g></g>
+<g fill="none" stroke="url(#trail)" stroke-linecap="round">
+${times(18,i=>`<path d="M${i%3*38-28} ${292-((i*41)%192)}l${(i*149)%183+54} -${38+i%4*18}" stroke-width="${i%5?1:2}" opacity="${i%3?.6:.3}"/>`)}
+<path d="M68 238Q190 215 309 146T462 129" opacity=".5"/>
+<path d="M45 224Q253 288 462 129" opacity=".56" stroke-width="1.4"/>
+<path d="M54 272C146 216 338 214 462 129" stroke="url(#beam)" stroke-width="24" filter="url(#fog)"/>
+<path d="M80 257C177 224 300 204 462 129" stroke="url(#beam)" stroke-width="8" filter="url(#shine)"/>
+<path d="M32 274C167 225 320 200 462 129" stroke="url(#beam)" stroke-width="3"/>
+<path d="M102 250C233 195 366 183 462 129" stroke="url(#beam)" stroke-width="1.3"/>
+</g>
+${[[285,194,4],[352,174,7],[462,129,15]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r*1.6}" fill="#80f3ff" filter="url(#fog)"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#globe)" stroke="#c4faff"/>`).join('')}
+<circle cx="462" cy="129" r="11" fill="#fff"/>
+${[[166,92],[276,47],[666,188],[620,58],[214,207]].map(([x,y])=>`<path d="M${x-4} ${y}h8m-4-4v8" stroke="#9dc4ff" stroke-width="1.4"/>`).join('')}</svg>`
+}
+function art(i){
+const c=tests[i].c;
+const dot=(x,y,r,op=1)=>`<g transform="translate(${x} ${y})" opacity="${op}"><circle r="${r*2.35}" fill="url(#glow${i})"/><circle r="${r}" fill="${c}" stroke="#fff" stroke-opacity=".65" stroke-width="1.2"/><circle r="${r*.64}" fill="white" opacity=".25"/></g>`;
+const ring=(x,y,r,op=1,w=2,more='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${c}" opacity="${op}" stroke-width="${w}" ${more}/>`;
+const plus=(x,y,r)=>`<g transform="translate(${x} ${y})" stroke="${c}" stroke-width="2">${times(4,j=>`<path transform="rotate(${j*90})" d="M0 ${r*.5}V${r*1.4}"/>`)}</g>`;
+let parts=[
+()=>`${ring(0,0,36,.35,1)}${ring(0,0,28,.8,1.4)}${ticks(40,43,5,1.5,c,.65)}${dot(0,0,17)}<path d="M3-12 -8 2h7l-2 10L8-2H1Z" fill="#123e35" stroke-linejoin="round"/>`,
+()=>`${ticks(60,45,5,2,c,.7)}${ring(0,0,34,.45,1.5)}${ring(0,0,26,1,3)}${ring(0,0,15,.54,1.6,'stroke-dasharray="3 3"')}${dot(0,0,4)}${times(4,k=>`<path transform="rotate(${45+k*90})" d="M-3 35l3-5 3 5" fill="${c}"/>`)}`,
+()=>`<g stroke="${c}" fill="none" stroke-linecap="round"><path d="M-91 0H91" opacity=".23" stroke-dasharray="3 5"/>${times(29,k=>`<path d="M${(k-14)*5} ${10-Math.abs(k-14)*.45}v${-20+Math.abs(k-14)*.9}" opacity=".24"/>`)}<path d="M-81 0h34l7-9 10 18 8-9h11L0-32l12 60 11-28h54" stroke-width="2.8"/></g>${dot(0,-32,4)}${ring(0,-32,10,.55,1)}`,
+()=>`<g transform="translate(-34 0)">${ring(0,0,25,.44,1)}${ring(0,0,19,1,2)}${dot(0,0,12)}</g><g transform="translate(34 0) rotate(45)" stroke="#ff8896" fill="#fe7893" fill-opacity=".13"><rect x="-17" y="-17" width="34" height="34" rx="5" stroke-width="2.2"/><path d="M0 -9V9M-9 0H9" stroke-width="3.6"/></g>`,
+()=>`${times(21,k=>{let x=(k%7-3)*23,y=(Math.floor(k/7)-1)*23;return k===12?ring(x,y,8.5,1,3,'stroke-dasharray="43 12" transform="rotate(40 46 0)"')+ring(x,y,16,.55,1):ring(x,y,6.5,.2+(k*7%5)*.1,1.8)})}`,
+()=>`<path d="M-64 27Q-5 -50 38-8" stroke="${c}" stroke-width="1.8" fill="none" stroke-dasharray="4 5"/>${plus(-62,25,9)}${dot(-62,25,3)}${ring(40,-7,33,.32,1)}${ring(40,-7,23,.9,2)}${plus(40,-7,22)}${dot(40,-7,8)}`,
+()=>`<path d="M-85 5C-21 -81 11 81 79 -15" fill="none" stroke="${c}" stroke-width="2" opacity=".67"/>${times(6,j=>dot([-16,-5,6,17,29,41][j],[-7,1,9,15,19,18][j],4+j*1.1,.12+j*.13))}${dot(54,12,12)}${ring(54,12,22,.8,1.5)}${plus(54,12,20)}`,
+()=>`${times(8,j=>{let [x,y]=[[-64,-5],[-42,-25],[-35,23],[-4,2],[7,-28],[28,25],[46,-8],[70,12]][j];return j===2||j===6?dot(x,y,9)+ring(x,y,17,.8,1.5):ring(x,y,8,.5,1.8)})}<path d="M-24 11Q0-25 31-13" stroke="${c}" stroke-dasharray="3 4" fill="none" opacity=".6"/>`
+];
+return `<span class="art"><svg viewBox="-127 -58 254 116" aria-hidden="true"><defs><radialGradient id="glow${i}"><stop stop-color="${c}" stop-opacity=".66"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient></defs><g transform="translate(0 6)"><ellipse rx="109" ry="56" fill="url(#glow${i})" opacity=".13"/>${parts[i]()}</g></svg></span>`
+}
+
+
+
+const K=t=>`<kbd>${t}</kbd>`,sp=K('空格'),fj=K('F')+' / '+K('J');
+const tests=[
+{t:'简单反应',d:'看到亮灯，立即按下空格',c:'#54edbb',sec:30,n:10,cat:1,how:`盯住中央的空心圆。当它变成<span class="good">绿色实心圆</span>时，尽快按一下${sp}。`,extra:'等待时间每轮都不同。圈还没亮就按会记为抢按，每次按完请松开。',tip:'绿灯亮起时按空格，按完松开'},
+{t:'时机把握',d:'在两个圆环重合时按键',c:'#ffb763',sec:35,n:12,cat:1,how:`白色圆环会向内收缩。它和<span class="warning">橙色固定环</span>重合的瞬间，按一下${sp}。`,extra:'圆环收缩速度会变化。每轮只记录第一次按键，反馈会显示你早了或晚了多少毫秒。',tip:'白环与橙环重合时按空格，每轮一次'},
+{t:'预告对比',d:'对比有无提前提示的反应',c:'#b394ff',sec:50,n:16,cat:1,how:`仍然只在<span class="good">绿灯亮起</span>时按${sp}。有些轮次会提前出现紫环，看到紫环请继续等。`,extra:'紫环在绿灯前约 500 毫秒出现。有预告和无预告各 8 次，顺序随机。',tip:'紫环只作预告，亮绿灯才按空格'},
+{t:'选择反应',d:'判断该出手还是该停手',c:'#71baff',sec:40,n:16,cat:1,how:`看到<span class="good">绿色圆形 ●</span>，立即按${sp}。看到<span class="bad">红色叉号 ×</span>，等它消失，别按键。`,extra:'两种信号随机出现。尽量兼顾速度和准确率，红叉出现时误按会单独统计。',tip:'绿色圆形按空格，红色叉号不按'},
+{t:'视觉搜索',d:'从一组圆环里找出缺口',c:'#62dce5',sec:40,n:16,cat:2,how:`找出唯一一个<span style="color:#62dce5">有缺口的圆环</span>。它在屏幕左半边按${K('F')}，在右半边按${K('J')}。`,extra:'请切到英文输入法。看圆环位置，缺口朝向不影响答案。疏、密两组各 8 次，每题最多 4 秒。',tip:'有缺口的圆环在哪边？左边 F，右边 J'},
+{t:'瞬间瞄准',d:'从中心出发，快速点中目标',c:'#ff898b',sec:30,n:12,cat:3,mouse:true,how:`先用鼠标左键点击<span style="color:#afc6ff">中心起点</span>。目标出现后，快速移动鼠标，单击<span class="bad">红色圆靶</span>。`,extra:'每轮都要重新点击起点。只看第一枪，点空也会记录。请在等待期间把鼠标留在起点内。',tip:'点击中心起点，等红靶出现后移过去单击一次'},
+{t:'动态追踪',d:'让鼠标跟住移动的圆靶',c:'#66b1ff',sec:35,n:2,practice:1,mouse:true,cat:3,how:`点击中心起点后，用<span style="color:#afc6ff">鼠标准星</span>跟住移动的圆靶，尽量保持在圈内。`,extra:'无需按住鼠标。练习 5 秒，正式每轮 12 秒。靶心变绿表示准星在靶内，移出区域会计为脱靶。',tip:'无需点击，尽量把鼠标准星留在移动的圆靶里'},
+{t:'多目标注意',d:'同时记住并跟踪两颗球',c:'#c799ff',sec:55,n:8,practice:1,mouse:true,cat:2,how:`记住开始时<span style="color:#d7acff">亮紫色的两颗球</span>。它们变成同色后继续追踪，等所有球停下，再依次单击选出这两颗球。`,extra:'每轮共 6 颗球。停下后有 8 秒选择，无法重复选择同一颗。两颗都找对才算整轮正确。',tip:'记住两颗紫球，等球停下后点击选出它们'}
+];
+const all=tests.map((_,i)=>i),quick=[0,1,2],memoryKey='shunzhun-game-v1';
+let entries=[],storageOK=true,selection=0,session=null,view='home',lastReport=null,toastId;
+try{let v=JSON.parse(localStorage.getItem(memoryKey)||'[]');localStorage.setItem(memoryKey+'-probe','1');localStorage.removeItem(memoryKey+'-probe');if(Array.isArray(v))entries=v.filter(r=>r&&Array.isArray(r.tests)&&r.tests.length&&Number.isFinite(r.date)&&r.tests.every(t=>tests[t.id]&&Array.isArray(t.rows)))}catch{storageOK=false}
+function persist(){try{localStorage.setItem(memoryKey,JSON.stringify(entries));storageOK=true}catch{storageOK=false}}
+const btn=(action,label,mode='',ic='')=>`<button class="btn ${mode}" data-do="${action}">${ic?icon(ic,19):''}${label}</button>`;
+const link=(action,label,ic='')=>`<button class="link ic" data-do="${action}">${ic?icon(ic):''}${label}</button>`;
+const tool=(action,label,ic,cls='')=>`<button class="ic ${cls}" title="${label}" aria-label="${label}" data-do="${action}">${icon(ic,20)}</button>`;
+const tag=(k,t)=>`<span class="ic">${icon(k)}${t}</span>`;
+function setView(mode,html){
+ view=mode;document.body.classList.toggle('playing',mode==='run');
+ if(mode!=='run')$('header').innerHTML=`<div class="wrap"><button class="brand" data-do="home">${logo}瞬准</button><nav><button data-do="home" class="${mode==='home'?'on':''}">测试大厅</button><button data-do="history" class="${mode==='history'||mode==='report'?'on':''}">成绩记录</button></nav><div class="tools"><button data-do="help" class="ic" aria-label="使用说明">${icon('help',19)}<span>使用说明</span></button><div class="sep"></div>${tool('full',document.fullscreenElement?'退出全屏':'全屏显示',document.fullscreenElement?'exit':'full','full')}</div></div>`;
+ $('main').innerHTML=html;
+ window.scrollTo(0,0)
+}
+function toast(msg){$('toast').textContent=msg;clearTimeout(toastId);toastId=setTimeout(()=>$('toast').textContent='',2450)}
+function ask(title,inside){const el=$('dialog');el.innerHTML=`<div class="row"><h2>${title}</h2>${tool('dismiss','关闭','close','close')}</div>`+inside;if(!el.open)el.showModal()}
+function foot(){return `<footer><span class="ic">${icon('lock',15)}${storageOK?'成绩仅保存在当前浏览器':'浏览器存储不可用，请在关闭前导出成绩'}</span>${link('help','如何解读成绩？')}</footer>`}
+function home(){
+ session=null;let recent=entries.find(r=>r.tests.length<r.plan?.length);
+ setView('home',`<section class="hero"><div class="heroArt">${heroArt()}</div><div><h1>游戏反应与瞄准测试</h1><div class="tagline">${tag('grid','8 项测试')}<i class="sep"></i>${tag('clock','约 6 分钟')}<i class="sep"></i>${tag('mouse','电脑键鼠')}</div><div class="buttons">${btn('all','开始综合测试','primary','play')}${btn('quick','反应与时机 <small>约 2 分钟</small>','alt','bolt')}</div></div></section>
+ <p class="mobile">请在电脑上用实体键盘和鼠标测试，手机可浏览说明。</p>
+ ${recent?`<div class="row" style="padding-top:18px"><span class="muted">上次${nameOf(recent)}已完成 ${recent.tests.length} / ${recent.plan.length} 项</span>${link('resume:'+recent.date,'继续测试','play')}</div>`:''}
+ <section><div class="row sectionrow"><div class="group"><h2>单项测试</h2>${link('split-aim','瞄准分段复测','ring')}</div><div class="tabs">${['全部','反应与时机','视觉与注意','瞄准与追踪'].map((x,i)=>`<button data-do="tab:${i}" aria-pressed="${selection===i}" class="${selection===i?'on':''}">${x}</button>`).join('')}</div></div><div class="cards" id="cards"></div></section>${foot()}`);
+ cards()
+}
+function cards(){
+ document.querySelectorAll('.tabs button').forEach((el,i)=>{el.classList.toggle('on',i===selection);el.setAttribute('aria-pressed',i===selection)});
+ $('cards').innerHTML=tests.map((t,i)=>selection&&selection!==t.cat?'':`<button class="card" style="--c:${t.c}" data-do="one:${i}">${art(i)}<span class="keyIcon" title="${t.mouse?'鼠标':'键盘'}">${icon(t.mouse?'mouse':'key',17)}</span><span class="time ic">${icon('clock',13)}${t.sec} 秒</span><span class="title">${t.t}</span><span class="desc">${t.d}</span></button>`).join('')
+}
+function help(){
+ ask('使用说明',`<p>程序在本机运行。下载后也能离线使用，建议在电脑上用 Chrome 或 Edge 打开。</p><h3>第一次建议先做「反应与时机」</h3><p>依次做简单反应、时机把握、预告对比。每项先练习，再做正式测试。每轮只按一次，按完松手。预告组的提示时间固定，特别短的反应记录也可能来自预判。</p>
+ <h3>怎样让前后两次更可比？</h3><ol><li>用同一台电脑、同一套键鼠，保持相同的屏幕刷新率和浏览器缩放比例。</li><li>先切到全屏再开始。切换窗口或改变窗口大小时，当前轮暂停，继续后重做该轮。</li><li>建议分几天复测。比较速度时也看正确率和失误次数，别只挑最快的一次。</li></ol>
+ <h3>如何读成绩？</h3><p>中位数是排序后居中的成绩。四分位距是中间一半成绩的跨度，越小表示这部分更集中。反应时间包含显示、输入与浏览器延迟。测试只用于个人对比，不能判断天赋、游戏段位或生理状况。</p>
+ <h3>瞄准分段复测</h3><p>在测试大厅单独打开，用同一组方向比较自然瞄准与进靶就点。每组练习 2 枪，正式测试 12 枪。请在关闭页面前导出复测 CSV。</p><h3>保存和导出</h3><p>综合测试与单项测试中，每完成一个正式项目就自动保存在本浏览器，最多保留 50 组。清除网站数据会删除记录。报告可复制文字或导出逐轮 CSV，离线记录依赖浏览器对本地文件的存储支持。换浏览器、移动或重命名文件后，旧记录可能无法显示，请先导出。</p><div class="buttons">${btn('dismiss','明白了','primary')}</div>`)
+}
+function start(plan){session={plan:[...plan],tests:[],date:Date.now()};prep()}
+const nameOf=r=>r.plan?.length===8?'综合测试':r.plan?.length===3?'反应与时机':tests[r.plan?.[0]??r.tests[0].id].t;
+const current=()=>session.plan[session.tests.length];
+function prep(){
+ let id=current(),t=tests[id],many=session.plan.length>1;
+ setView('prep',`<div class="lab"><div class="row"><span class="muted">${many?nameOf(session)+'　'+(session.tests.length+1)+' / '+session.plan.length:'单项测试'}</span>${link('home','返回大厅','grid')}</div><div class="panel prep">${art(id)}<h1>${t.t}</h1><div class="instruction">${t.how}</div><p class="muted">${t.extra}</p><div class="strip">${tag(t.mouse?'mouse':'key',t.mouse?'鼠标操作':id===4?'F / J 键':'空格键')}${tag('undo',`练习 ${t.practice||2} 轮`)}${tag('data',`正式 ${t.n} 轮`)}</div><div class="buttons">${btn('practice','先练习','primary','play')}${btn('formal','直接正式测试')}</div><p class="mobile">本项需要电脑${t.mouse?'鼠标':'键盘'}。</p></div></div>`)
+}
+
+
+
+const mint='#54edbb',sky='#88b5ff',gold='#ffb763',rose='#ff898b',violet='#bc96ff',ink='#e9f2ff';
+const rand=(a,b)=>a+(b-a)*Math.random();
+function shuffle(x){let y=[...x];for(let i=y.length-1;i>0;i--){let k=Math.floor(rand(0,i+1));[y[i],y[k]]=[y[k],y[i]]}return y}
+const series=n=>Array.from({length:n},(_,i)=>i);
+let game,cv,g,W,H,X,Y,S,af=0,record,phase,stamp,lastFrame,mouse={x:-500,y:-500};
+const dist=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y);
+function circ(x,y,r,c,width=0,light=0){
+ if(r<.01)return;g.beginPath();g.arc(x,y,r,0,Math.PI*2);
+ if(light){g.shadowColor=c;g.shadowBlur=light}
+ if(width){g.strokeStyle=c;g.lineWidth=width;g.stroke()}else{g.fillStyle=c;g.fill()}
+ if(light)g.shadowBlur=0
+}
+function line(x,y,x2,y2,c,w=1){g.beginPath();g.moveTo(x,y);g.lineTo(x2,y2);g.strokeStyle=c;g.lineWidth=w;g.stroke()}
+function label(msg,x,y,size=18,c=ink,bold=500){g.textAlign='center';g.textBaseline='middle';g.fillStyle=c;g.font=`${bold} ${Math.round(size)}px "Segoe UI","Microsoft YaHei",sans-serif`;g.fillText(msg,x,y,W-32)}
+function words(a='',b=''){$('upper').textContent=a;$('lower').textContent=b}
+function clean(){g.clearRect(0,0,W,H)}
+function drawBase(){
+ clean();circ(X,Y,38*S,'#3b5075',2);circ(X,Y,5*S,'#7890b7')
+}
+const perTrial=()=>game.rows.length;
+const cfg=()=>tests[game.id];
+const inc=(arr,n)=>arr.slice(0,n);
+function begin(practice){
+ const id=current(),t=tests[id],n=practice?(t.practice||2):t.n;
+ let order=series(n);
+ if([2,3,4].includes(id)) order=shuffle(order);
+ if(id===4&&practice)order=shuffle([0,3]);
+ if(id===5)order=shuffle(order.map((_,i)=>(i+rand(.08,.92))*Math.PI*2/n));
+ if(id===1)order=shuffle(order.map((_,i)=>Math.round(940+(i+rand(.1,.9))*920/n)));
+ if(id===6)order=[1,-1];
+ game={practice,id,order,n,rows:[],paused:false};
+ setView('run',`<div class="testing"><div class="row"><div class="group"><h2>${t.t}</h2><div id="trial" class="triallabel"></div></div><div class="group">${link('pause','暂停','pause')}${link('leave','退出','close')}</div></div><div class="bar"><i id="bar"></i></div><div class="arena"><canvas id="surface" aria-label="${t.tip}"></canvas><div class="stageHint" id="upper"></div><div class="stageHint bottom" id="lower"></div></div><div class="tips">${t.tip}</div></div>`);
+ cv=$('surface');g=cv.getContext('2d');
+ cv.style.cursor=t.mouse?'crosshair':'none';
+ cv.addEventListener('pointermove',move);cv.addEventListener('pointerleave',()=>{mouse={x:-1000,y:-1000}});
+ cv.addEventListener('pointerdown',clickCanvas);
+ cv.addEventListener('contextmenu',e=>e.preventDefault());
+ initRound()
+}
+function size(){
+ let b=cv.getBoundingClientRect();W=b.width;H=b.height;X=W/2;Y=H/2;S=Math.max(.42,Math.min(1.18,W/720,H/440));
+ const d=Math.min(devicePixelRatio||1,1.75);if(cv.width!==Math.round(W*d))cv.width=Math.round(W*d);if(cv.height!==Math.round(H*d))cv.height=Math.round(H*d);g.setTransform(d,0,0,d,0,0)
+}
+function initRound(){
+ cancelAnimationFrame(af);size();words();lastFrame=0;
+ let i=perTrial(),p=game.order[i],id=game.id;
+ $('trial').textContent=`${game.practice?'练习':'正式'}　${i+1} / ${game.n}`;
+ $('bar').style.width=(i/game.n*100)+'%';
+ phase='setup';record={p,cond:'常规',wait:rand(1150,2800),limit:1600};
+ if(id===1)Object.assign(record,{dur:p,cond:'圆环重合'});
+ if(id===2)Object.assign(record,{cond:p%2?'有预告':'无预告',alert:!!(p%2)});
+ if(id===3)Object.assign(record,{cond:p%2?'绿灯':'红叉',go:!!(p%2),wait:rand(700,1650),limit:1200});
+ if(id===4)Object.assign(record,{cond:p%2?'密集':'稀疏',dense:!!(p%2),side:p%4>=2?'J':'F',wait:rand(450,850),limit:4000});
+ if(id===5)Object.assign(record,{cond:'单击',wait:rand(470,1000),limit:2400,r:Math.max(12,21*S),x:X+Math.cos(p)*.365*Math.min(W,H),y:Y+Math.sin(p)*.365*Math.min(W,H)});
+ if(id===6)Object.assign(record,{cond:'追踪',dur:game.practice?5000:12000,inside:0,total:0,r:Math.max(17,32*S),wait:600});
+ if(id===7)Object.assign(record,{cond:'选两颗',wait:1700,limit:8000,sel:[],targets:shuffle(series(6)).slice(0,2)});
+ if(W<280||H<180){pauseGame('请放大窗口后继续');return}
+ af=requestAnimationFrame(frame)
+}
+function startFrame(now){
+ const r=record,id=game.id;
+ stamp=now;phase='wait';drawBase();
+ if(id===1){
+   phase='shrink';r.zero=now+r.dur;clean();drawTiming(now)
+ }else if(id===5||id===6){
+   phase='anchor';drawAnchor()
+ }else if(id===7){
+   ballsInit();drawBalls('show');words('记住两颗紫球')
+ }else if(id!==4){words('','等待信号')}
+}
+function drawAnchor(){
+ clean();circ(X,Y,32*S,'#335589',0,10);circ(X,Y,32*S,sky,2);circ(X,Y,6*S,'#fff');words('','单击中心起点')
+}
+function drawTiming(now){
+ const r=record,base=Math.min(Math.min(W,H)*.19,105),delta=(r.zero-now)/r.dur;
+ g.clearRect(X-base*2-6,Y-base*2-6,base*4+12,base*4+12);
+ circ(X,Y,base,gold,4);circ(X,Y,base*(1+delta),ink,2.6);circ(X,Y,3,ink)
+}
+function flash(now){
+ let r=record;phase='stim';words();clean();
+ if(game.id===4)searchDraw();
+ else if(game.id===5){circ(r.x,r.y,r.r,rose,0,10);circ(r.x,r.y,r.r*.37,'#ffe0e1',2)}
+ else if(game.id===6){r.on=r.last=now;phase='moving';drawTrack(0,now)}
+ else if(game.id===7){phase='mix';drawBalls('mix')}
+ else if(game.id===3&&!r.go){for(let s of [1,-1])line(X-27*S,Y-27*S*s,X+27*S,Y+27*S*s,rose,13*S)}
+ else{circ(X,Y,38*S,mint,0,24)}
+ r.on=performance.now();if(game.id===6)r.last=r.on
+}
+function searchDraw(){
+ let r=record;
+ let aw=Math.min(W*.9,H*1.8,900),ah=aw*.5,sp=aw/8,rr=Math.min(17,sp*.235);
+ line(X,Y-ah/2,X,Y+ah/2,'#425476',1.5);
+ const spot=Math.floor(rand(0,16))+(r.side==='F'?0:16);
+ const indices=r.dense?series(32):[0,16].flatMap(a=>{let picks=shuffle(series(16).map(i=>a+i).filter(i=>i!==spot));return a===Math.floor(spot/16)*16?[spot,...inc(picks,5)]:inc(picks,6)});
+ for(let j of indices){
+   let x=X+sp*((j%4)+.5+(j>=16?0:-4)),y=Y+sp*(Math.floor((j%16)/4)-1.5);
+   let a=Math.floor(rand(0,4))*Math.PI/2;
+   g.beginPath();g.arc(x,y,rr,a+(spot===j?.64:0),a+2*Math.PI-(spot===j?.64:0));g.strokeStyle='#72dfea';g.lineWidth=Math.max(2,rr*.205);g.stroke()
+ }
+}
+function drawTrack(el,now){
+ let r=record,t=Math.min(el,r.dur)/1000,f=Math.min(W*.44,H*.74,430),a=r.p;
+ let x=X+f*(.74*Math.sin(t*1.45)+.22*Math.sin(t*3.14))*a,y=Y+f*.46*Math.sin(t*2.08)*Math.cos(t*.33);
+ let dt=Math.max(0,Math.min(now,r.on+r.dur)-r.last);
+ if(r.prevIn)r.inside+=dt;r.total+=dt;r.last=now;
+ let ok=Math.hypot(x-mouse.x,y-mouse.y)<=r.r;
+ r.prevIn=ok;clean();let c=ok?mint:sky;
+ circ(x,y,r.r,c+'2c');circ(x,y,r.r,c,2.6);circ(x,y,4,c);
+ line(X-65,24,X+65,24,'#293b5c',4);line(X-65,24,X-65+130*(1-Math.min(1,el/r.dur)),24,c,4)
+}
+function ballsInit(){
+ let r=record,w=Math.min(W*.92,H*1.6,910),h=Math.min(H*.69,w*.63),speed=Math.min(w,h)*.43;
+ r.b=Math.max(8,Math.min(20,w*.037,h*.06));r.bw=w/2-r.b;r.bh=h/2-r.b;
+ r.balls=series(6).map(i=>{let a=rand(0,Math.PI*2);return {x:X+(i%3-1)*w*.29+rand(-.04,.04)*w,y:Y+(i<3?-1:1)*.26*h+rand(-.08,.08)*h,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed}})
+}
+function drawBalls(state){
+ const r=record;clean();
+ r.balls.forEach((b,i)=>{
+   let target=r.targets.includes(i),ch=r.sel.includes(i),c=state==='show'&&target?violet:state==='done'&&target?mint:ch?(state==='done'?rose:gold):'#8293b3';
+   circ(b.x,b.y,r.b,c);if(state==='show'&&target||ch||state==='done'&&target)circ(b.x,b.y,r.b+5,c,2);
+   if(ch)label('✓',b.x,b.y,16,'#172139',700)
+ })
+}
+function mix(dt){
+ const r=record;
+ for(let b of r.balls){
+  b.x+=b.vx*dt;b.y+=b.vy*dt;
+  for(let [k,v,o,l] of [['x','vx',X,r.bw],['y','vy',Y,r.bh]])if(Math.abs(b[k]-o)>l){let sign=Math.sign(b[k]-o);b[k]=o+sign*l;b[v]=-sign*Math.abs(b[v])}
+ }
+ for(let i=0;i<6;i++)for(let j=0;j<i;j++){
+  let a=r.balls[i],b=r.balls[j],d=dist(a,b)||.001;
+  if(d>=r.b*2+4)continue;
+  let nx=(a.x-b.x)/d,ny=(a.y-b.y)/d,p=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny;
+  let off=(r.b*2+4-d)*.5;
+  a.x+=nx*off;a.y+=ny*off;b.x-=nx*off;b.y-=ny*off;
+  if(p<0){a.vx-=nx*p;a.vy-=ny*p;b.vx+=nx*p;b.vy+=ny*p}
+ }
+ drawBalls('mix')
+}
+function frame(){
+ if(view!=='run'||game.paused)return;
+ let now=performance.now(),dt=lastFrame?now-lastFrame:0;lastFrame=now;
+ if(dt>250&&!['feedback','anchor','setup'].includes(phase)){pauseGame('画面卡顿，本轮重新开始');return}
+ let r=record;
+ if(phase==='setup')startFrame(now);
+ else if(phase==='wait'){
+   let elapsed=now-stamp;
+   if(game.id===5&&Math.hypot(mouse.x-X,mouse.y-Y)>32*S+2){phase='anchor';drawAnchor();words('等待时请留在起点内','重新单击中心起点');}
+   else if(elapsed>=r.wait)flash(now);
+   else if(r.alert&&!r.warned&&elapsed>=r.wait-500){r.warned=true;circ(X,Y,59*S,violet,4,12)}
+ }else if(phase==='shrink'){
+   drawTiming(now);if(now-r.zero>850)settle('漏按')
+ }else if(phase==='stim'&&now-r.on>=r.limit)expire();
+ else if(phase==='moving'){
+   drawTrack(now-r.on,now);
+   if(now>=r.on+r.dur)settle('完成',null,{pct:+(100*r.inside/Math.max(r.total,1)).toFixed(1)})
+ }else if(phase==='mix'){
+   mix(Math.min(.055,dt/1000));
+   if(now-r.on>=3100){phase='pick';words('请选出刚才的两颗紫球','已选 0 / 2');r.pick=now}
+ }else if(phase==='pick'&&now-r.pick>=r.limit)finishPick();
+ else if(phase==='feedback'&&now-stamp>=(game.id===7?1250:game.id===1?1060:760)){
+  if(perTrial()===game.n)endTest();else initRound();return
+ }
+ af=requestAnimationFrame(frame)
+}
+function expire(){
+ if(game.id===3&&!record.go)settle('正确停手');
+ else settle(game.id===5?'超时':'漏按')
+}
+function finishPick(){
+ let r=record,n=r.sel.filter(i=>r.targets.includes(i)).length;
+ settle(r.sel.length===2?(n===2?'全对':'未全对'):'超时',null,{hits:n})
+}
+function move(e){const box=cv.getBoundingClientRect();mouse={x:e.clientX-box.left,y:e.clientY-box.top}}
+function clickCanvas(e){
+ if(view!=='run'||game.paused||!e.isPrimary||e.button!==0)return;
+ let now=performance.now(),r=record,id=game.id;
+ move(e);e.preventDefault();
+ if(id===7&&phase==='pick'){
+   if(now-r.pick>=r.limit)return finishPick();
+   let k=r.balls.findIndex(b=>dist(b,mouse)<=r.b+3);
+   if(k<0||r.sel.includes(k))return;
+   r.sel.push(k);drawBalls('pick');words('再选一颗','已选 1 / 2');
+   if(r.sel.length===2)finishPick()
+ }else if((id===5||id===6)&&phase==='anchor'&&Math.hypot(mouse.x-X,mouse.y-Y)<=32*S+1){
+   stamp=now;phase='wait';words();clean();circ(X,Y,id===5?32*S:r.r,'#456386',2)
+ }else if(id===5){
+   if(phase==='wait')settle('抢按');
+   else if(phase==='stim'){
+    if(now-r.on>=r.limit)return expire();
+    let error=dist(r,mouse);
+    settle(error<=r.r?'命中':'点空',now-r.on,{err:Math.round(error)})
+   }
+ }
+}
+function pressKey(e){
+ if(view!=='run'||game.paused||$('dialog').open||e.repeat||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.code==='Escape'||e.code==='KeyP'){e.preventDefault();pauseGame();return}
+ let id=game.id,r=record,key=e.code;
+ if(id>=5||!(id===4?['KeyF','KeyJ'].includes(key):key==='Space'))return;
+ e.preventDefault();let now=performance.now();
+ if(phase==='shrink'){
+  let off=Math.round(now-r.zero);if(off>850)settle('漏按');else settle(off<0?'偏早':off>0?'偏晚':'正好',off,{dur:r.dur});return
+ }
+ if(phase==='wait')return settle('抢按');
+ if(phase!=='stim')return;
+ let rt=now-r.on;
+ if(rt>=r.limit)return expire();
+ if(id===3&&!r.go)settle('误按',rt);
+ else if(id===4)settle(key.slice(-1)===r.side?'正确':'按错',rt,{side:r.side,answer:key.slice(-1)});
+ else settle('正确',rt)
+}
+function settle(out,rt=null,opt={}){
+ if(phase==='feedback')return;
+ const r=record,id=game.id;phase='feedback';stamp=performance.now();
+ if(rt!==null)rt=Math.round(rt);
+ let row={cond:r.cond,out,ms:rt,...opt};
+ if(id===1)row.dur=r.dur;
+ if(id===4)row.side=r.side;
+ game.rows.push(row);$('bar').style.width=perTrial()*100/game.n+'%';
+ let main=out,color=['正确','正确停手','命中','全对','正好'].includes(out)?mint:rose,sub='';
+ if(out==='抢按')sub='等信号出现再按';
+ if(rt!==null&&id!==1){
+   if(out==='正确')main=rt+' ms';else sub=rt+' ms';
+   if(id===4)sub=`缺口环在${r.side==='F'?'左边 · F':'右边 · J'}${out==='按错'?'　'+rt+' ms':''}`
+ }
+ if(id===1&&rt!==null){main=(rt===0?'正好重合':`${rt<0?'早了':'晚了'} ${Math.abs(rt)} ms`);color=rt===0?mint:rt<0?gold:sky;sub='本轮收缩用时 '+r.dur+' ms'}
+ if(id===2)sub=[r.cond,sub].filter(Boolean).join(' · ');
+ if(id===3&&out==='误按')sub='红叉出现时不要按键';
+ if(id===6){main=opt.pct+'%';sub='准星在靶内的时间占比';color=sky}
+ if(id===7){drawBalls('done');words(`本轮选对 ${opt.hits} / 2${out==='超时'?' · 超时':''}`,'绿色标出正确目标');return}
+ clean();words();label(main,X,Y-(sub?14:0),Math.min(40,32*S+7),color,700);
+ if(sub)label(sub,X,Y+36,17,'#c0cde7')
+}
+function pauseGame(title='测试已暂停',exit=false){
+ if(view!=='run'||game.paused)return;
+ game.paused=true;cancelAnimationFrame(af);clean();words();
+ ask(exit?'退出当前测试？':title,`<p>${exit?'退出会放弃当前项目尚未完成的成绩。已完成的正式项目会保留。':phase==='feedback'?'上一轮成绩已记录。':'当前轮不计分，继续后会重新开始这一轮。'}</p><div class="buttons">${btn('unpause','继续测试','primary','play')}${btn('stop','退出测试')}</div>`)
+}
+function unpause(){
+ if(view!=='run'||!game?.paused)return;
+ game.paused=false;
+ if(perTrial()===game.n)endTest();else initRound()
+}
+function endTest(){
+ cancelAnimationFrame(af);
+ let t={id:game.id,rows:game.rows,width:Math.round(W),height:Math.round(H)};
+ if(game.practice){
+   setView('practiced',`<div class="lab"><div class="row"><h2>练习结束</h2>${link('home','返回大厅')}</div><div class="panel prep"><h2>${cfg().t}</h2><p class="muted" style="margin:10px 0">练习不计入成绩</p>${resultsTable(t,true)}<div class="instruction">${cfg().how}</div><div class="buttons">${btn('formal','开始正式测试','primary','play')}${btn('practice','再练一次','','undo')}</div></div></div>`)
+ }else{
+   session.tests.push(t);entries=[session,...entries.filter(x=>x.date!==session.date)].slice(0,50);persist();
+   report(session,true)
+ }
+}
+window.addEventListener('keydown',pressKey);
+window.addEventListener('blur',()=>pauseGame('窗口已切换'));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseGame('测试已暂停')});
+window.addEventListener('resize',()=>{if(view==='run'&&Math.abs(cv.getBoundingClientRect().width-W)+Math.abs(cv.getBoundingClientRect().height-H)>2)pauseGame('窗口大小已改变')});
+
+
+
+function timingPlot(t){
+ const valid=t.rows.filter(r=>r.ms!==null);
+ if(!valid.length)return '';
+ const bound=Math.max(50,Math.ceil(Math.max(...valid.map(r=>Math.abs(r.ms)))/25)*25);
+ return `<div class="timingPlot"><div class="row"><b>每轮时机偏差</b><small>单位为毫秒，横轴为轮次</small></div>
+ <div class="plot"><div class="scale"><span style="color:${sky}">晚 +${bound}</span><span>重合 0</span><span class="warning">早 −${bound}</span></div>
+ ${t.rows.map((r,i)=>{
+ const off=r.ms,h=off===null?0:Math.abs(off)/bound*50,late=off>0;
+ return `<div class="plotCol" title="第 ${i+1} 轮 · ${off===null?'漏按':signed(off)}">${off===null?'<span class="absent">×</span>':off===0?'<i class="exact"></i>':`<i style="height:max(2px,${h}%);${late?'bottom':'top'}:50%;background:${late?sky:gold}"></i>`}<small>${i+1}</small></div>`}).join('')}</div>
+ <small>上方蓝柱表示偏晚，下方橙柱表示偏早。柱越短越接近重合时刻。${valid.length<t.rows.length?'“×” 表示漏按。':''}</small></div>`
+}
+
+
+
+function quant(a,p=.5){
+ if(!a.length)return null;
+ const b=a.slice().sort((x,y)=>x-y),v=(a.length-1)*p,lo=Math.floor(v);
+ return b[lo]+(b[Math.ceil(v)]-b[lo])*(v-lo)
+}
+const med=a=>quant(a),spread=a=>a.length>=4?quant(a,.75)-quant(a,.25):null;
+const ms=v=>v==null?'—':`${Math.round(v)} ms`,signed=v=>v==null?'—':(Math.round(v)>0?'+':'')+ms(v),pct=(n,d)=>d?(100*n/d).toFixed(1).replace(/\.0$/,'')+'%':'—';
+const friendly=d=>new Date(d).toLocaleString('zh-CN',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false});
+function adjust(a,b,start){let gap=Math.round(a-b);return gap===0?start.replace('比','与')+'相同。':start+(gap>0?'慢 ':'快 ')+Math.abs(gap)+' ms。'}
+function summarize(t){
+ const a=t.rows,id=t.id,N=a.length,count=(out,r=a)=>r.filter(x=>x.out===out).length;
+ const ok=(r,out='正确')=>r.filter(x=>x.out===out).map(x=>x.ms);
+ const valid=ok(a),n=valid.length,base=med(valid),early=count('抢按'),miss=count('漏按'),ratio=`${n}/${N}`;
+ let stats=[],note='',hint='';
+ switch(id){
+ case 0:
+ stats=[['反应中位数',ms(base)],['有效轮数',ratio],['四分位距',ms(spread(valid))],['抢按 / 漏按',`${early} / ${miss}`]];
+ note='从绿灯亮起算到按下空格，只统计正确轮次。四分位距描述中间一半成绩的波动，至少需要 4 次有效按键。';
+ hint=n<4?'有效次数较少，建议先练习，再重做这一项。':early?'出现了抢按。复测时请等到亮灯再按，比较速度时也留意抢按次数。':'把它作为同一台设备上的基准，再看需要判断或等待时的表现。';break;
+ case 1:{
+ let errors=a.filter(x=>x.ms!==null).map(x=>x.ms),abs=errors.map(Math.abs),e=count('偏早'),l=count('偏晚'),on=count('正好');
+ stats=[['绝对误差中位数',ms(med(abs))],['带方向的中位数',signed(med(errors))],['偏早 / 偏晚',`${e} / ${l}`],['正好 / 漏按',`${on} / ${miss}`]];
+ note='误差等于按键时刻减去圆环重合时刻。负值表示早，正值表示晚。取绝对值后，早按与晚按不会相互抵消。漏按单列。';
+ hint=errors.length<4?'按键次数较少，请重测。':`本次 ${errors.length} 次按键中，${e} 次偏早、${l} 次偏晚。${e!==l?'下次先试着'+(e>l?'晚一点':'早一点')+'按，观察绝对误差是否变小。':'下次留意不同收缩速度下的误差。'}这里测的是预判重合时刻，不能直接换算成游戏的格挡窗口。`;break}
+ case 2:case 4:{
+ let warn=id===2,an=warn?'无预告':'稀疏',bn=warn?'有预告':'密集';
+ let A=a.filter(x=>x.cond===an),B=a.filter(x=>x.cond===bn),ac=ok(A),bc=ok(B),am=med(ac),bm=med(bc);
+ stats=[[an+'中位数',ms(am)],[bn+'中位数',ms(bm)],[an+'正确',ac.length+'/'+A.length],[bn+'正确',bc.length+'/'+B.length]];
+ note=`${an}组${warn?'抢按':'按错'} ${count(warn?'抢按':'按错',A)} 次，漏按 ${count('漏按',A)} 次。${bn}组${warn?'抢按':'按错'} ${count(warn?'抢按':'按错',B)} 次，漏按 ${count('漏按',B)} 次。中位数仅统计正确作答。`;
+ hint=Math.min(ac.length,bc.length)<4?'至少一组正确轮次少于 4 次，建议重测后再比较。':adjust(bm,am,`${bn}组比${an}组的反应中位数`)+(warn?'同时观察抢按。提示可能帮助准备，也可能让你提前按下。':'时间包括搜索、左右判断和按键，无法单独测出眼睛发现目标的时刻。');break}
+ case 3:{
+ let green=a.filter(x=>x.cond==='绿灯'),red=a.filter(x=>x.cond==='红叉'),wrong=count('误按');
+ stats=[['绿灯反应中位数',ms(base)],['绿灯按对',`${n}/${green.length}`],['红叉时误按',`${wrong}/${red.length}`],['抢按 / 漏按',`${early} / ${miss}`]];
+ note=`红叉时正确停手 ${count('正确停手')} 次。${N} 轮综合正确率 ${pct(n+count('正确停手'),N)}。信号出现以前的按键只记入抢按。`;
+ hint='和简单反应一起看。判断要不要按通常需要额外时间，同时留意误按次数是否减少。';break}
+ case 5:{
+ let go=ok(a,'命中'),clicks=a.filter(x=>x.err!=null);
+ stats=[['首击命中率',pct(go.length,N)],['命中用时中位数',ms(med(go))],['点空 / 超时',`${count('点空')} / ${count('超时')}`],['抢按',early+' 次']];
+ note=`每轮只计第一枪。${N} 轮命中 ${go.length} 次，超时和抢按计为未命中。${clicks.length?'实际点击距靶心的中位数为 '+Math.round(med(clicks.map(x=>x.err)))+' 像素。':''}`;
+ hint='用时包括发现目标、移动鼠标和点击。复测时保持窗口尺寸和鼠标速度相同，同时比较命中率与用时。';break}
+ case 6:{
+ let v=a.map(x=>x.pct);stats=[['平均在靶时间',pct(v.reduce((a,b)=>a+b,0),v.length*100)],...v.map((x,i)=>['第 '+(i+1)+' 轮',x+'%'])];
+ note='按每帧实际持续时间估算准星留在靶内的比例。两轮运动路径左右镜像，分数越高表示跟得越稳。';hint='浏览器使用桌面鼠标指针，和游戏内转动视角的手感有差异。复测时请保持窗口和鼠标设置一致。';break}
+ case 7:{
+ let correct=count('全对'),hits=a.reduce((n,x)=>n+x.hits,0);
+ stats=[['整轮全对率',pct(correct,N)],['全对轮数',correct+'/'+N],['选对球数',hits+'/'+(2*N)],['超时',count('超时')+' 次']];
+ note='每轮跟踪两颗球，必须两颗都选对才算全对。超时前选对的球仍计入选对球数。';hint='先看每轮能否稳稳找回一颗，再看两颗都能找回的比例。它只反映这组移动圆点任务中的表现。';break}
+ }
+ return {stats,note,hint}
+}
+function resultsTable(t,practice=false){
+ let d=t.id,rows=t.rows;
+ return `<div class="table"><table><thead><tr><th>轮次</th><th>${d===1?'收缩用时':'条件'}</th><th>结果</th><th>${d===1?'时机误差':d===6?'在靶时间占比':d===7?'选对球数':'按键用时'}</th>${d===4?'<th>答案 / 实按</th>':d===5?'<th>距靶心</th>':''}</tr></thead><tbody>${rows.map((x,i)=>`<tr><td>${i+1}</td><td>${d===1?ms(x.dur):x.cond}</td><td class="${['正确','正确停手','全对','命中','完成','正好'].includes(x.out)?'good':d===1&&x.ms!==null?'warning':'bad'}">${x.out}</td><td>${d===1?signed(x.ms):d===7?x.hits+'/2':d===6?x.pct+'%':ms(x.ms)}</td>${d===4?`<td>${x.side} / ${x.answer||'—'}</td>`:d===5?`<td>${x.err==null?'—':x.err+' px'}</td>`:''}</tr>`).join('')}</tbody></table></div>`
+}
+function lastTime(r,t){
+ let old=entries.filter(e=>e.date<r.date&&e.tests.some(s=>s.id===t.id)).sort((a,b)=>b.date-a.date)[0];
+ if(!old)return '';
+ let before=old.tests.find(s=>s.id===t.id);
+ return `上次 · ${friendly(old.date)}　${summarize(before).stats.slice(0,2).map(([k,v])=>k+' '+v).join('　')}${Math.abs(before.width-t.width)>2||Math.abs(before.height-t.height)>2?'　窗口尺寸有变化':''}`
+}
+function reportCard(r,t){
+ let meta=tests[t.id],s=summarize(t),prev=lastTime(r,t);
+ return `<section class="panel report" style="--accent:${meta.c}"><div class="row"><h3>${meta.t}</h3>${link('one:'+t.id,'单项重测','undo')}</div><div class="stats">${s.stats.map(([k,v])=>`<div class="stat"><span>${k}</span><b>${v}</b></div>`).join('')}</div>${t.id===1?timingPlot(t):''}<p class="note">${s.note}</p><div class="hint">${s.hint}</div>${prev?`<p class="compare">${prev}</p>`:''}<details><summary>查看逐轮记录 · ${t.rows.length} 轮</summary>${resultsTable(t)}</details></section>`
+}
+function report(r,live=false){
+ lastReport=r;
+ const n=r.tests.length,m=r.plan.length,partial=n<m,next=partial?tests[r.plan[n]].t:'',title=partial&&live?'本项完成':nameOf(r)+'报告';
+ setView('report',`<div class="lab"><div class="row page-title"><div><h1 class="heading">${title}</h1><p class="muted">${friendly(r.date)}　${partial?'已完成 '+n+' / '+m+' 项':'共 '+n+' 项'}${!storageOK?' · 仅本次打开有效':''}</p></div><div class="buttons">${partial?btn('resume:'+r.date,'继续 · '+next,'primary','play'):btn('copy','复制报告','primary','copy')}${btn('csv','导出 CSV','','save')}</div></div>
+ ${r.tests.slice().reverse().map(t=>reportCard(r,t)).join('')}
+ <div class="row buttons">${partial?btn('resume:'+r.date,'继续 · '+next,'primary','play'):btn('again','再测一次','primary','undo')}${partial?btn('copy','复制报告','','copy'):''}${btn('home','返回大厅')}</div><p class="muted" style="font-size:14px;margin-top:20px">成绩用于同一设备上的个人对比。显示器、键鼠延迟和练习程度都会影响结果，无法据此评定游戏天赋。</p>${foot()}</div>`)
+}
+function historyView(){
+ let list=entries.map(r=>{
+ const t=r.tests[r.tests.length-1],stat=summarize(t).stats[0],completed=r.plan.length===r.tests.length;
+ return `<button class="entry" data-do="show:${r.date}"><div class="grow"><b>${nameOf(r)}</b><small>${friendly(r.date)}　${completed?'已完成':`完成 ${r.tests.length} / ${r.plan.length} 项`}</small></div><div class="metric"><small>${r.tests.length>1?tests[t.id].t+' · ':''}${stat[0]}</small>${stat[1]}</div>${tag('data','')}</button>`
+ }).join('');
+ setView('history',`<div class="lab"><div class="row page-title"><div><h1 class="heading">成绩记录</h1><p class="muted">打开一组记录，查看逐轮结果和上一次成绩。</p></div>${entries.length?link('clear','清空记录'):''}</div>${entries.length?`<div class="list">${list}</div>`:`<div class="panel empty">${icon('history',42)}<h2>还没有成绩</h2><p class="muted">完成一次正式测试后，成绩会显示在这里。</p>${btn('home','选择测试','primary','grid')}</div>`}${foot()}</div>`)
+}
+function download(text,type,name){
+ let a=document.createElement('a'),url=URL.createObjectURL(new Blob([text],{type}));a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000)
+}
+function exportCSV(r){
+ let table=[['测试时间','项目','轮次','条件','结果','反应用时(ms)','时机误差(ms，负早正晚)','收缩时长(ms)','正确键','实际键','距靶心(px)','跟踪在靶比例(%)','选对球数','区域宽(px)','区域高(px)']];
+ r.tests.forEach(t=>t.rows.forEach((x,i)=>table.push([friendly(r.date),tests[t.id].t,i+1,x.cond,x.out,t.id===1?'':x.ms,t.id===1?x.ms:'',x.dur,x.side,x.answer,x.err,x.pct,x.hits,t.width,t.height])));
+ download('\uFEFF'+table.map(row=>row.map(x=>`"${String(x??'').replaceAll('"','""')}"`).join(',')).join('\r\n'),'text/csv;charset=utf-8','瞬准_逐轮记录_'+r.date+'.csv')
+}
+async function copyReport(r){
+ let s=`瞬准 · ${nameOf(r)}　${friendly(r.date)}\n`+r.tests.map(t=>{
+  let o=summarize(t);
+  return `\n${tests[t.id].t}（${t.rows.length} 轮）\n`+o.stats.map(([k,v])=>k+' '+v).join('，')+'\n'+o.note+'\n'+lastTime(r,t)
+ }).join('\n')+'\n仅用于个人对比，包含设备与浏览器延迟。';
+ try{await navigator.clipboard.writeText(s);toast('报告已复制')}catch{
+  ask('手动复制报告','<p>选中下方文字后按 Ctrl + C 即可复制。</p><textarea id="revealText" readonly></textarea>');$('revealText').value=s;$('revealText').select()
+ }
+}
+
+
+
+
+document.addEventListener('fullscreenchange',()=>{
+ const b=document.querySelector('.full');if(b){b.innerHTML=icon(document.fullscreenElement?'exit':'full',20);b.title=document.fullscreenElement?'退出全屏':'全屏显示';b.setAttribute('aria-label',b.title)}
+});
+$('dialog').addEventListener('cancel',e=>{if(view==='run'){e.preventDefault();$('dialog').close();unpause()}});
+$('dialog').addEventListener('click',e=>{if(view!=='run'&&e.target===$('dialog')){let b=e.target.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)e.target.close()}});
+document.addEventListener('click',async e=>{
+ let b=e.target.closest('button[data-do]');if(!b)return;let [action,num]=b.dataset.do.split(':'),val=Number(num),item=entries.find(r=>r.date===val);
+ switch(action){
+ case 'home':home();break;
+ case 'history':historyView();break;
+ case 'help':help();break;
+ case 'tab':selection=val;cards();break;
+ case 'all':start(all);break;
+ case 'quick':start(quick);break;
+ case 'split-aim':window.openAimTest();break;
+ case 'one':start([val]);break;
+ case 'practice':case 'formal':begin(action==='practice');break;
+ case 'pause':pauseGame();break;
+ case 'leave':pauseGame('',true);break;
+ case 'unpause':case 'dismiss':$('dialog').close();unpause();break;
+ case 'stop':$('dialog').close();if(session.tests.length)report(session);else home();break;
+ case 'resume':if(item){session=item;prep()}break;
+ case 'again':start(lastReport.plan);break;
+ case 'copy':copyReport(lastReport);break;
+ case 'csv':exportCSV(lastReport);break;
+ case 'show':if(item)report(item);break;
+
+ case 'clear':ask('清空本机成绩？',`<p>这会删除此浏览器中全部 ${entries.length} 组记录，包括未完成的测试。已导出的文件会保留。</p><div class="buttons">${btn('dismiss','取消','primary')}${btn('delete','确认清空')}</div>`);break;
+ case 'delete':entries=[];persist();$('dialog').close();historyView();break;
+ case 'full':try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{toast('浏览器限制全屏，可按 F11 切换。')}break;
+ }
+});
+home();
+
+
+</script>
+<script>
+// Optional two-condition aiming task. Results stay in this tab until it closes.
+(function () {
+'use strict';
+const $ = id => document.getElementById(id);
+let screen='closed', setListeners=null, moduleListeners=null, run=null;
+const sets=[];
+const btn=(action,label,mode='',ic='')=>`<button class="btn ${mode}" data-act="${action}">${ic&&typeof icon==='function'?icon(ic,18):''}${label}</button>`;
+const mint='#54edbb',blue='#8daaff',gold='#ffbc68',pink='#ff9293';
+const conf=[['自然瞄准','按平常习惯尽快点中红靶，兼顾速度和准确率。'],['进靶就点','准星一进红靶就点，打到边缘也算命中。']];
+function quant(a){if(!a.length)return null;let b=[...a].sort((u,v)=>u-v);return (b[Math.floor((b.length-1)/2)]+b[Math.floor(b.length/2)])/2}
+function ms(x){return Number.isFinite(x)?Math.round(x)+' ms':'—'}
+const block=(pairs)=>`<div class="stats">${pairs.map(([h,v])=>`<div class="stat"><span>${h}</span><b>${v}</b></div>`).join('')}</div>`;
+
+function releaseRun(){
+ cancelAnimationFrame(token);
+ setListeners?.abort();
+ setListeners=null;
+ run=canvas=ctx=row=arc=center=null;
+ state='';
+ document.body.classList.remove('playing')
+}
+function leave(){
+ releaseRun();
+ moduleListeners?.abort();
+ moduleListeners=null;
+ screen='closed';
+ home()
+}
+function reportNav(){
+ releaseRun();
+ $('header').innerHTML=`<div class="wrap"><button class="brand" data-act="home">${typeof logo==='string'?logo:''}瞬准</button><nav><button data-act="home">测试大厅</button><button class="on" data-act="list">瞄准复测</button></nav></div>`;
+ window.scrollTo(0,0)
+}
+function metrics(rec){
+ let h=rec.rows.filter(r=>r.out==='命中'),a=h.filter(r=>r.begin!=null&&r.enter!=null&&r.total!=null);
+ let m=fn=>quant(a.map(fn));
+ return {hits:h.length,complete:a.length,rt:quant(h.map(r=>r.total)),prep:m(r=>r.begin),travel:m(r=>r.enter-r.begin),tail:m(r=>r.total-r.enter),left:a.filter(r=>r.left).length}
+}
+function showSet(rec){
+ let m=metrics(rec);
+ return `<section class="panel report"><h3>${conf[rec.mode][0]}　<small>${new Date(rec.date).toLocaleString('zh-CN')}</small></h3>${block([['首击命中',m.hits+' / 12'],['出手中位数（含点空）',ms(quant(rec.rows.map(r=>r.total).filter(Number.isFinite)))],['命中用时中位数',ms(m.rt)],['出靶到起手',ms(m.prep)],['起手到进靶',ms(m.travel)],['进靶到点击',ms(m.tail)]])}<p class="note">本组首轮靶距 ${rec.rows[0].distance} 像素，半径 ${rec.rows[0].radius} 像素。分段统计使用 ${m.complete} 次记录完整的命中。未记录到进靶的点空 ${rec.rows.filter(r=>r.out==='点空'&&r.enter==null).length} 次，进靶又移出后点空 ${rec.rows.filter(r=>r.out==='点空'&&r.left).length} 次，移出再命中 ${m.left} 次。各段分别取中位数，三者相加可能与总用时中位数不同。</p>
+ <details><summary>查看逐枪记录和三段耗时</summary><div class="table"><table><thead><tr>${['轮次','结果','起手','移动','进靶后','合计','进靶后移出'].map(t=>`<th>${t}</th>`).join('')}</tr></thead><tbody>${rec.rows.map((r,i)=>`<tr><td>${i+1}</td><td>${r.out}</td><td>${ms(r.begin)}</td><td>${r.enter==null?'—':ms(r.enter-r.begin)}</td><td>${r.enter==null||r.total==null?'—':ms(r.total-r.enter)}</td><td>${ms(r.total)}</td><td>${r.enter==null?'—':r.left?'是':'否'}</td></tr>`).join('')}</tbody></table></div></details></section>`
+}
+function list(){
+ screen='list';reportNav();
+ const a=sets.find(r=>!r.mode),b=sets.find(r=>r.mode);
+ let compare='';
+ if(a&&b){
+  const A=metrics(a),B=metrics(b);
+  const change=(before,after)=>after===before?'相同':`${after>before?'多':'少'} ${Math.round(Math.abs(after-before))} 毫秒`;
+  const allTime = record => quant(record.rows.map(r => r.total).filter(Number.isFinite));
+  const ca=allTime(a),cb=allTime(b);
+  if(A.complete>=4&&B.complete>=4)compare=`<p class="hint">最近两组中，进靶就点比自然瞄准的实际出手用时中位数${change(ca,cb)}（含点空，排除抢按、超时）。只看命中的枪，进靶到点击的中位数${change(A.tail,B.tail)}。命中从 ${A.hits}/12 变为 ${B.hits}/12。练习顺序和失误也会影响结果。</p>`;
+ }
+ $('main').innerHTML=`<div class="lab"><div class="row"><h1 class="heading">瞄准分段复测</h1>${btn('home','返回大厅')}</div><div class="panel report"><h3>先按平常习惯测，再试进靶就点</h3><p class="note">每组先练 2 枪，随后正式测 12 枪。请在电脑上用鼠标左键点击起点，保持不动。红靶出现后，在 2.4 秒内移过去点一次。请两组使用相同窗口和鼠标设置。</p>
+ <div class="buttons">${btn('natural','自然瞄准','primary','play')}${btn('fast','进靶就点','','play')}${sets.length?btn('csv','导出复测 CSV','','save'):''}</div><p class="note">红靶距中心约 294 像素，半径约 25 像素。测试区任一边小于 646 像素时，靶和距离会等比例缩小。建议按 F11 全屏后开始测试。</p>${compare}</div>
+ ${sets.map(showSet).join('')}
+ <div class="panel report"><h3>怎么读这三段时间</h3><p class="note">① 出靶到起手　红靶出现后，到光标第一次离开原位置至少 6 像素。包括视觉发现、决定往哪移和开始动手。</p><p class="note">② 起手到进靶　从起手到第一次采样到光标在红靶内，包含移动和途中修正。</p><p class="note">③ 进靶到点击　包含确认、微调和按下鼠标的时间。进入后若又移出，重新拉回也算在这一段。</p><p class="hint">两组对比时，先看命中数，再看哪一段变化最大。各阶段依赖浏览器的采样和绘制，首次进靶时刻是估计值。成绩只保存在当前标签页中，刷新或关闭前请导出 CSV。</p></div></div>`
+}
+
+
+let radius=24.78,distance=294.19;
+let state='',x0,y0,arc,center,at,t0,token,canvas,ctx,prev=0,row,deadline;
+function start(mode){
+ releaseRun();
+ setListeners=new AbortController();
+ const opts={signal:setListeners.signal};
+ window.addEventListener('resize',resetOnInterruption,opts);
+ window.addEventListener('blur',resetOnInterruption,opts);
+ document.addEventListener('visibilitychange',resetOnInterruption,opts);
+ screen='run';document.body.classList.add('playing');run={mode,rows:[],n:0,date:Date.now()};
+ const theta=Array.from({length:12},(_,i)=>i*Math.PI/6+Math.PI/12);
+ for(let i=11;i>0;i--){let j=Math.floor(Math.random()*(i+1));[theta[i],theta[j]]=[theta[j],theta[i]]}
+ run.angles=[-.9,2.5,...theta];
+ $('main').innerHTML=`<div class="testing"><div class="row"><h2>${conf[mode][0]}　<small id="count"></small></h2><button data-act="end">退出本组</button></div><div class="arena"><canvas id="surface" aria-label="点击中心起点后，单击新出现的红靶。"></canvas></div><div class="tips">${conf[mode][1]}</div></div>`;
+ window.scrollTo(0,0);
+ canvas=$('surface');canvas.style.cursor='crosshair';ctx=canvas.getContext('2d');canvas.addEventListener('pointerdown',press,opts);canvas.addEventListener('pointermove',motion,opts);
+ canvas.addEventListener('pointerleave',()=>{if(state==='waiting')ready('请让鼠标停在起点，重新单击');if(state==='shot')row.invalid=true},opts);
+ canvas.addEventListener('contextmenu',e=>e.preventDefault(),opts);
+ ready()
+}
+function clear(){ctx.clearRect(0,0,x0*2,y0*2)}
+function circle(x,y,r,c,l=0){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);if(l){ctx.strokeStyle=c;ctx.lineWidth=l;ctx.stroke()}else{ctx.fillStyle=c;ctx.fill()}}
+function title(str,off=0,c='#e2eaff'){ctx.font='500 19px "Microsoft YaHei",sans-serif';ctx.textBaseline='middle';ctx.textAlign='center';ctx.fillStyle=c;ctx.fillText(str,x0,y0+off,x0*2-25)}
+function ready(msg=''){
+ cancelAnimationFrame(token);
+ if(screen!=='run')return;
+ let b=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);
+ x0=b.width/2;y0=b.height/2;canvas.width=Math.round(b.width*d);canvas.height=Math.round(b.height*d);ctx.setTransform(d,0,0,d,0,0);
+ clear();
+ let scale=Math.min(1,Math.min(x0,y0)/323);radius=24.78*scale;distance=294.19*scale;
+ if(Math.min(x0,y0)<200){state='small';title('窗口较小，请最大化或按 F11，再开始。');return}
+ state='ready';$('count').textContent=run.n<2?'练习 '+(run.n+1)+' / 2':'正式 '+(run.n-1)+' / 12';
+ circle(x0,y0,19,blue,2);circle(x0,y0,5,blue);title(msg||(run.n===2?'练习结束，单击圆心开始正式测试':'单击中心圆点，等红靶出现'),64);
+}
+function point(e){let b=canvas.getBoundingClientRect();return {x:e.clientX-b.left,y:e.clientY-b.top}}
+function distanceTo(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
+function elapsed(e){let now=performance.now();return Math.round(((e.timeStamp>0&&e.timeStamp<=now+2&&now-e.timeStamp<5000)?e.timeStamp:now)-t0)}
+function observe(q,t){
+ if(t<0){if(distanceTo(q,center)>5)row.invalid=true;return}
+ if(row.begin==null&&distanceTo(q,center)>=6)row.begin=t;
+ if(distanceTo(q,arc)<=radius){if(row.enter==null)row.enter=t}else if(row.enter!=null)row.left=true
+}
+function motion(e){
+ if(state==='waiting'&&distanceTo(point(e),center)>5){ready('出靶前请别移动，单击圆心再试');return}
+ if(state!=='shot')return;
+ const batch=e.getCoalescedEvents?.()||[];
+ for(let ev of batch)observe(point(ev),elapsed(ev));observe(point(e),elapsed(e))
+}
+function press(e){
+ if(e.button!==0||!e.isPrimary||e.pointerType==='touch')return;
+ e.preventDefault();
+ let q=point(e);
+ if(state==='ready'){
+  if(Math.hypot(q.x-x0,q.y-y0)>19){title('请点中间的蓝色小圆',102,gold);return}
+  center=q;state='waiting';clear();circle(x0,y0,19,'#5a709f',2);circle(x0,y0,3,blue);
+  prev=performance.now();deadline=prev+470+Math.random()*530;
+  let a=run.angles[run.n];arc={x:x0+distance*Math.cos(a),y:y0+distance*Math.sin(a)};
+  row={radius:+radius.toFixed(1),distance:+distance.toFixed(1),angle:Math.round(a*180/Math.PI),begin:null,enter:null,left:false,total:null,err:null,width:Math.round(x0*2),height:Math.round(y0*2)};
+  token=requestAnimationFrame(frame)
+ }else if(state==='waiting'){finish('抢按')}
+ else if(state==='shot'){
+  let t=elapsed(e);
+  if(t<0)return finish('抢按');
+  if(t>=2400)return finish('超时');
+  if(performance.now()-prev>250)return ready('显示中断，本轮重做');
+  observe(q,t);if(row.invalid)return ready('请保持光标在测试区，本轮重做');
+  let err=distanceTo(q,arc);row.err=+err.toFixed(1);row.total=t;finish(err<=radius?'命中':'点空')
+ }
+}
+function frame(){
+ const now=performance.now();
+ if(screen!=='run')return;
+ if(now-prev>250&&state!=='feedback')return ready('画面暂停，本轮重做');
+ prev=now;
+ if(state==='feedback'){
+  if(now>=deadline){
+   if(run.n===14){sets.unshift(run);run=null;list();return}
+   return ready()
+  }
+ }else if(state==='waiting'&&now>=deadline){
+  clear();circle(arc.x,arc.y,radius,'#ff898b');circle(arc.x,arc.y,radius*.37,'#ffe0e1',2);
+  t0=performance.now();state='shot'
+ }else if(state==='shot'&&now>=t0+2400){return row.invalid?ready('请保持光标在测试区，本轮重做'):finish('超时')}
+ token=requestAnimationFrame(frame)
+}
+function finish(out){
+ cancelAnimationFrame(token);
+ row.out=out;
+ if(run.n>=2)run.rows.push(row);run.n++;state='feedback';clear();title(out+(row.total!==null?'　'+ms(row.total):''),0,out==='命中'?mint:pink);
+ deadline=performance.now()+690;token=requestAnimationFrame(frame)
+}
+function resetOnInterruption(){if(screen==='run'&&state!=='feedback')ready('窗口发生变化，本轮重新开始')}
+
+function csv(){
+ let a=[['时间','模式','轮次','结果','目标方向(度)','出靶至起手(ms)','起手至进靶(ms)','进靶至点击(ms)','出靶至点击(ms)','首次进靶后移出','距靶心(px)','宽(px)','高(px)','目标半径(px)','目标距离(px)']];
+ sets.forEach(rec=>rec.rows.forEach((r,i)=>a.push([new Date(rec.date).toISOString(),conf[rec.mode][0],i+1,r.out,r.angle,r.begin,r.enter==null?'':r.enter-r.begin,r.enter==null||r.total==null?'':r.total-r.enter,r.total,r.enter==null?'':r.left?'是':'否',r.err,r.width,r.height,r.radius,r.distance])));
+ const u=URL.createObjectURL(new Blob(['\uFEFF'+a.map(r=>r.join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'})),el=document.createElement('a');
+ el.href=u;el.download='瞬准_瞄准分段复测_'+Date.now()+'.csv';document.body.append(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)
+}
+function action(e){
+ let b=e.target.closest('button[data-act]');if(!b)return;
+ switch(b.dataset.act){
+ case 'list':list();break;
+ case 'end':if(run.rows.length&&!confirm('退出将放弃本组数据。确认退出吗？'))return;cancelAnimationFrame(token);list();break;
+ case 'home':leave();break;
+ case 'natural':start(0);break;
+ case 'fast':start(1);break;
+ case 'csv':csv();break;
+ }
+}
+window.openAimTest = function openAimTest(){
+ if(screen!=='closed')return;
+ moduleListeners=new AbortController();
+ document.addEventListener('click',action,{signal:moduleListeners.signal});
+ list()
+};
+})();
+
+</script>
+</body></html>

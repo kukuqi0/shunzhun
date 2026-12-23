@@ -1,0 +1,8 @@
+# Local results and personal reports
+*.csv
+瞬准_首轮*.html
+*.log
+.env
+.env.*
+.DS_Store
+Thumbs.db
